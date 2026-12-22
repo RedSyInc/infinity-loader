@@ -5,8 +5,17 @@ import {CatImage, TCatImageItem} from "../CatImage/CatImage";
 
 export const App: React.FC = () => {
     const fetchData = useCallback(async (page: number, perPage: number): Promise<TCatImageItem[]> => {
-        const response = await fetch(`https://api.thecatapi.com/v1/images/search?page=${page}&limit=${perPage}&size=small`,)
-        return response.json()
+        const response = await fetch(`https://api.thecatapi.com/v1/images/search?page=${page}&limit=${perPage}&size=small`)
+        if (!response.ok) {
+            throw new Error(`Cat API returned HTTP ${response.status}`)
+        }
+
+        const images = await response.json()
+        if (!Array.isArray(images) || images.some(image => typeof image?.id !== 'string' || typeof image.url !== 'string')) {
+            throw new Error('Cat API returned invalid image data')
+        }
+
+        return images
     }, [])
 
     const renderItem = useCallback((data: TCatImageItem) => <CatImage key={data.id} item={data}/>, [])
