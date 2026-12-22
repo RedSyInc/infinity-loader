@@ -12,5 +12,5 @@ interface ICatImageProps {
 }
 
 export const CatImage: React.FC<ICatImageProps> = ({item:{url}}) => {
-    return <img className="image-preview" src={url} alt={url}/>
+    return <img className="image-preview" src={url} alt="Cat" />
 }

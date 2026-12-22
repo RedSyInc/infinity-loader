@@ -45,6 +45,6 @@ test('renders repeated images from different pages with distinct keys', async ()
     await act(async () => intersect())
     await act(async () => intersect())
 
-    expect(screen.getAllByRole('img')).toHaveLength(2)
+    expect(screen.getAllByRole('img', { name: 'Cat' })).toHaveLength(2)
     expect(consoleError).not.toHaveBeenCalled()
 })
