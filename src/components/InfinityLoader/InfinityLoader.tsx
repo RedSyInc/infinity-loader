@@ -20,11 +20,12 @@ const InfinityLoaderInner = <T, >({
     const [items, setItems] = useState<T[]>([])
     const [page, setPage] = useState(initialPage)
     const [isLoading, setIsLoading] = useState(false)
+    const [hasMore, setHasMore] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         const loader = loaderRef.current
-        if (!loader || isLoading || error) {
+        if (!loader || isLoading || !hasMore || error) {
             return
         }
 
@@ -33,6 +34,11 @@ const InfinityLoaderInner = <T, >({
 
             try {
                 const newItems = await fetchData(page, perPage)
+                if (newItems.length === 0) {
+                    setHasMore(false)
+                    return
+                }
+
                 setItems(prev => [...prev, ...newItems])
                 setPage(prev => prev + 1)
             } catch {
@@ -57,12 +63,12 @@ const InfinityLoaderInner = <T, >({
 
         observer.observe(loader)
         return stopObserving
-    }, [error, fetchData, isLoading, page, perPage, scrollThreshold])
+    }, [error, fetchData, hasMore, isLoading, page, perPage, scrollThreshold])
 
     return <>
         {items.map(item => renderItem(item))}
         {error && <div className="error-message">Error: {error}</div>}
-        {!error && <div ref={loaderRef}>
+        {hasMore && !error && <div ref={loaderRef}>
             <div className="lds-circle">
                 <div></div>
             </div>
