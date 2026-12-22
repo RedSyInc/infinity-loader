@@ -67,8 +67,9 @@ const InfinityLoaderInner = <T, >({
 
     return <>
         {items.map((item, index) => renderItem(item, index))}
-        {error && <div className="error-message">Error: {error}</div>}
-        {hasMore && !error && <div ref={loaderRef}>
+        <div className="loading-status" role="status">{isLoading && 'Loading more items'}</div>
+        {error && <div className="error-message" role="alert">Error: {error}</div>}
+        {hasMore && !error && <div ref={loaderRef} aria-hidden="true">
             <div className="lds-circle">
                 <div></div>
             </div>

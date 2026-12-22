@@ -59,3 +59,20 @@ test('stops observing after an empty page and keeps previously loaded items', as
     expect(screen.getByText('First page')).toBeInTheDocument()
     expect(window.IntersectionObserver).toHaveBeenCalledTimes(2)
 })
+
+test('announces loading and request failures', async () => {
+    let failRequest: (error: Error) => void
+    const fetchData = () => new Promise<string[]>((_, reject) => {
+        failRequest = reject
+    })
+
+    render(<InfinityLoader fetchData={fetchData} renderItem={item => <p key={item}>{item}</p>} />)
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+
+    act(() => notifyIntersection())
+    expect(screen.getByRole('status')).toHaveTextContent('Loading more items')
+
+    await act(async () => failRequest(new Error('Request failed')))
+    expect(screen.getByRole('alert')).toHaveTextContent('Error: Something went wrong')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})

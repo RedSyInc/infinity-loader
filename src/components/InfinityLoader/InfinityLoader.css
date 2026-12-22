@@ -1,5 +1,14 @@
 .error-message {
-    color: #ac3131;
+    color: #ff9696;
+}
+
+.loading-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 /*generated preloader*/
 .lds-circle {
@@ -15,6 +24,13 @@
     background: #fff;
     animation: lds-circle 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .lds-circle > div {
+        animation: none;
+    }
+}
+
 @keyframes lds-circle {
     0%, 100% {
         animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
