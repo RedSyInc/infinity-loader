@@ -1,4 +1,4 @@
-import React, {memo, useCallback, useEffect, useRef, useState} from "react"
+import React, {memo, useEffect, useRef, useState} from "react"
 import './InfinityLoader.css';
 
 interface IInfinityLoaderProps<T> {
@@ -21,49 +21,43 @@ const InfinityLoaderInner = <T, >({
     const [page, setPage] = useState(initialPage)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const loadMore = useCallback(async () => {
-        setIsLoading(true)
-
-        try {
-            const newItems: T[] = await fetchData(page, perPage)
-
-            setItems((prev: T[]) => [...prev, ...newItems])
-            setPage((prev: number) => prev + 1)
-        } catch (error) {
-            setError('Something went wrong')
-        } finally {
-            setIsLoading(false)
-        }
-
-    }, [page, perPage, fetchData])
-
-    const handleObserver = useCallback(async (entries: IntersectionObserverEntry[]) => {
-            if (isLoading || error) { // error doc. try again button
-                return
-            }
-
-            const [target] = entries
-
-            if (target?.isIntersecting) {
-                await loadMore()
-            }
-        },
-        [loadMore, isLoading, error],
-    )
 
     useEffect(() => {
-        const options = {
-            rootMargin: `${scrollThreshold}px`,
+        const loader = loaderRef.current
+        if (!loader || isLoading || error) {
+            return
         }
 
-        const observer = new IntersectionObserver(handleObserver, options)
+        async function loadMore() {
+            setIsLoading(true)
 
-        if (loaderRef.current) {
-            observer.observe(loaderRef.current)
+            try {
+                const newItems = await fetchData(page, perPage)
+                setItems(prev => [...prev, ...newItems])
+                setPage(prev => prev + 1)
+            } catch {
+                setError('Something went wrong')
+            } finally {
+                setIsLoading(false)
+            }
         }
 
-        return () => observer.disconnect()
-    }, [handleObserver, scrollThreshold])
+        let observing = true
+        const observer = new IntersectionObserver(entries => {
+            if (observing && entries[entries.length - 1]?.isIntersecting) {
+                stopObserving()
+                void loadMore()
+            }
+        }, {rootMargin: `${scrollThreshold}px`})
+
+        function stopObserving() {
+            observing = false
+            observer.disconnect()
+        }
+
+        observer.observe(loader)
+        return stopObserving
+    }, [error, fetchData, isLoading, page, perPage, scrollThreshold])
 
     return <>
         {items.map(item => renderItem(item))}
