@@ -3,7 +3,7 @@ import './InfinityLoader.css';
 
 interface IInfinityLoaderProps<T> {
     fetchData: (page: number, perPage: number) => Promise<T[]>
-    renderItem: (item: T) => React.ReactNode
+    renderItem: (item: T, index: number) => React.ReactNode
     initialPage?: number
     perPage?: number
     scrollThreshold?: number
@@ -66,7 +66,7 @@ const InfinityLoaderInner = <T, >({
     }, [error, fetchData, hasMore, isLoading, page, perPage, scrollThreshold])
 
     return <>
-        {items.map(item => renderItem(item))}
+        {items.map((item, index) => renderItem(item, index))}
         {error && <div className="error-message">Error: {error}</div>}
         {hasMore && !error && <div ref={loaderRef}>
             <div className="lds-circle">

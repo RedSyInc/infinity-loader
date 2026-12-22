@@ -20,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
     window.IntersectionObserver = originalObserver
     globalThis.fetch = originalFetch
+    jest.restoreAllMocks()
 })
 
 test.each([
@@ -33,4 +34,17 @@ test.each([
 
     expect(screen.getByText('Error: Something went wrong')).toBeInTheDocument()
     expect(screen.queryByRole('img')).toBeNull()
+})
+
+test('renders repeated images from different pages with distinct keys', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const image = { id: 'same-cat', url: 'https://example.com/cat.jpg' }
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [image] })
+
+    render(<App />)
+    await act(async () => intersect())
+    await act(async () => intersect())
+
+    expect(screen.getAllByRole('img')).toHaveLength(2)
+    expect(consoleError).not.toHaveBeenCalled()
 })

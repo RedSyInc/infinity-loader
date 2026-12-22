@@ -18,7 +18,9 @@ export const App: React.FC = () => {
         return images
     }, [])
 
-    const renderItem = useCallback((data: TCatImageItem) => <CatImage key={data.id} item={data}/>, [])
+    const renderItem = useCallback((data: TCatImageItem, index: number) => (
+        <CatImage key={`${data.id}-${index}`} item={data} />
+    ), [])
 
     return (
         <div className="App">
